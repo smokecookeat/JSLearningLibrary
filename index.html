@@ -154,7 +154,7 @@
   </div>
 </div>
 <script>
-const L=lessons=[
+const lessons=[
 {id:0,title:"What is JavaScript?",section:"Getting Started",
 lesson:`<h3>What is JavaScript?</h3>
 <p>JavaScript is the programming language of the web. Every interactive website you've ever used — social media feeds, games, forms — uses JavaScript to make things happen.</p>
@@ -217,7 +217,7 @@ name <span class="op">=</span> <span class="str">"Bob"</span>;             <span
 <span class="kw">const</span> age  <span class="op">=</span> <span class="num">25</span>;
 <span class="cmt">// Old way:</span>
 <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"My name is "</span> <span class="op">+</span> name <span class="op">+</span> <span class="str">" and I am "</span> <span class="op">+</span> age);
-<span class="cmt">// Modern way — backticks + ${ }:</span>
+<span class="cmt">// Modern way — backticks + \${ }:</span>
 <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`My name is \${name} and I am \${age} years old\`</span>);</pre>
 <div class="tip-box">✅ Always prefer template literals (backticks) when combining strings and variables.</div>`,
 sandboxDefault:`const name = "Alice";
@@ -666,19 +666,19 @@ const done=new Set(),qstate={};
 function renderSidebar(){
   const el=document.getElementById('lesson-list');
   let html='',lastSec='';
-  L.forEach((l,i)=>{
+  lessons.forEach((l,i)=>{
     if(l.section!==lastSec){html+=`<div class="lesson-section-label">${l.section}</div>`;lastSec=l.section;}
     const isDone=done.has(l.id),isActive=i===cur;
     html+=`<div class="lesson-item${isActive?' active':''}${isDone?' done':''}" onclick="go(${i})">
       <div class="li-num">${isDone?'✓':i+1}</div><span>${l.title}</span></div>`;
   });
   el.innerHTML=html;
-  const pct=Math.round(done.size/L.length*100);
+  const pct=Math.round(done.size/lessons.length*100);
   document.getElementById('prog-bar').style.width=pct+'%';
-  document.getElementById('prog-label').textContent=`${done.size} of ${L.length} lessons complete`;
+  document.getElementById('prog-label').textContent=`${done.size} of ${lessons.length} lessons complete`;
 }
 
-function go(i){cur=i;tab='lesson';renderSidebar();document.getElementById('topbar-title').textContent=`Lesson ${cur+1}: ${L[cur].title}`;setTab('lesson');}
+function go(i){cur=i;tab='lesson';renderSidebar();document.getElementById('topbar-title').textContent=`Lesson ${cur+1}: ${lessons[cur].title}`;setTab('lesson');}
 
 function setTab(t){
   tab=t;
@@ -687,7 +687,7 @@ function setTab(t){
 }
 
 function render(){
-  const w=document.getElementById('content-wrap'),l=L[cur];
+  const w=document.getElementById('content-wrap'),l=lessons[cur];
   if(tab==='lesson') w.innerHTML=renderLesson(l);
   else if(tab==='sandbox') w.innerHTML=renderSandbox(l);
   else if(tab==='quiz') w.innerHTML=renderQuiz(l);
@@ -699,16 +699,16 @@ function renderLesson(l){
     <div class="nav-btns">
       ${cur>0?`<button class="btn btn-secondary" onclick="go(${cur-1})">← Previous</button>`:''}
       <button class="btn btn-primary" onclick="setTab('sandbox')">Try in Sandbox →</button>
-      <button class="btn btn-success" onclick="markDone()">${cur<L.length-1?'Mark Complete ✓':'Finish Course 🏁'}</button>
+      <button class="btn btn-success" onclick="markDone()">${cur<lessons.length-1?'Mark Complete ✓':'Finish Course 🏁'}</button>
     </div></div>`;
 }
 
 function markDone(){
-  done.add(L[cur].id);renderSidebar();
+  done.add(lessons[cur].id);renderSidebar();
   const next=cur+1;
-  document.getElementById('congrats-msg').textContent=next<L.length?`Up next: "${L[next].title}"`:`You've completed all ${L.length} lessons! 🎉`;
-  document.getElementById('congrats-next').textContent=next<L.length?'Next Lesson →':'🏁 All Done!';
-  document.getElementById('congrats-next').onclick=()=>{closeModal();if(next<L.length)go(next);};
+  document.getElementById('congrats-msg').textContent=next<lessons.length?`Up next: "${lessons[next].title}"`:`You've completed all ${lessons.length} lessons! 🎉`;
+  document.getElementById('congrats-next').textContent=next<lessons.length?'Next Lesson →':'🏁 All Done!';
+  document.getElementById('congrats-next').onclick=()=>{closeModal();if(next<lessons.length)go(next);};
   document.getElementById('congrats-overlay').classList.add('show');
 }
 function closeModal(){document.getElementById('congrats-overlay').classList.remove('show');}
@@ -735,7 +735,7 @@ function renderSandbox(l){
   </div>`;
 }
 
-function sbReset(){document.getElementById('sandbox-editor').value=L[cur].sandboxDefault;}
+function sbReset(){document.getElementById('sandbox-editor').value=lessons[cur].sandboxDefault;}
 function sbClear(){document.getElementById('sandbox-output').innerHTML='<span style="color:#546e7a">// Cleared</span>';}
 function execCode(code,outputId){
   const out=document.getElementById(outputId);out.innerHTML='';
@@ -786,7 +786,7 @@ function renderQuiz(l){
 }
 
 function answerQ(lid,qi,chosen){
-  const l=L.find(x=>x.id===lid),s=qstate[lid];
+  const l=lessons.find(x=>x.id===lid),s=qstate[lid];
   if(s.ans.has(qi))return;
   s.ans.add(qi);s['ch'+qi]=chosen;
   if(chosen===l.quiz[qi].answer)s.correct++;
@@ -828,7 +828,7 @@ function renderProject(l){
 }
 
 function toggleHint(btn){const c=btn.nextElementSibling;c.classList.toggle('open');btn.textContent=c.classList.contains('open')?'💡 Hide Hint':'💡 Show Hint';}
-function prReset(){document.getElementById('project-editor').value=L[cur].project.starter;}
+function prReset(){document.getElementById('project-editor').value=lessons[cur].project.starter;}
 function prClear(){document.getElementById('project-output').innerHTML='<span style="color:#546e7a">// Cleared</span>';}
 function prRun(){execCode(document.getElementById('project-editor').value,'project-output');}
 
@@ -841,7 +841,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 renderSidebar();
-document.getElementById('topbar-title').textContent=`Lesson 1: ${L[0].title}`;
+document.getElementById('topbar-title').textContent=`Lesson 1: ${lessons[0].title}`;
 render();
 </script>
 </body>
