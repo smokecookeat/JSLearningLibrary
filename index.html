@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Academy — Learn JavaScript from Scratch</title>
+  <style>
+    :root {
+      --bg:#0f1117;--surface:#1a1d2e;--surface2:#222538;--border:#2e3250;
+      --accent:#7c6af7;--accent2:#56cfb2;--accent3:#f7c948;--danger:#f76a6a;
+      --text:#e8eaf6;--muted:#8b90b8;--code-bg:#0d0f1a;--sidebar-w:270px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;display:flex;height:100vh;overflow:hidden}
+    #sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+    .sidebar-header{padding:22px 20px 16px;border-bottom:1px solid var(--border)}
+    .logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .logo-icon{font-size:1.6rem}
+    .logo h1{font-size:1.15rem;font-weight:700;color:var(--accent)}
+    .logo span{color:var(--accent2)}
+    .progress-bar-wrap{background:var(--surface2);border-radius:99px;height:6px;margin-top:10px}
+    .progress-bar-fill{height:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s}
+    .progress-label{font-size:.72rem;color:var(--muted);margin-top:5px}
+    .lesson-list{overflow-y:auto;flex:1;padding:10px 0}
+    .lesson-section-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:12px 20px 4px}
+    .lesson-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:background .15s;font-size:.88rem;border-left:3px solid transparent}
+    .lesson-item:hover{background:var(--surface2)}
+    .lesson-item.active{background:rgba(124,106,247,.15);border-left-color:var(--accent);color:var(--accent)}
+    .lesson-item.done .li-num{background:var(--accent2);color:#0d0f1a}
+    .li-num{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{padding:14px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);flex-shrink:0}
+    .topbar h2{font-size:1rem;font-weight:600}
+    .lesson-badges{display:flex;gap:8px}
+    .badge{font-size:.72rem;padding:3px 10px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+    .badge.sandbox-b{border-color:var(--accent2);color:var(--accent2)}
+    .badge.quiz-b{border-color:var(--accent3);color:var(--accent3)}
+    .badge.project-b{border-color:var(--accent);color:var(--accent)}
+    .tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+    .tab-btn{padding:10px 22px;font-size:.85rem;cursor:pointer;background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+    .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .tab-btn:hover:not(.active){color:var(--text)}
+    .content-wrap{flex:1;overflow-y:auto}
+    .lesson-content{padding:32px 36px;max-width:780px}
+    .lesson-content h3{font-size:1.3rem;margin-bottom:8px}
+    .lesson-content p{color:#bcc0dc;line-height:1.75;margin:12px 0;font-size:.95rem}
+    .lesson-content ul,.lesson-content ol{padding-left:20px;color:#bcc0dc;line-height:1.9;font-size:.95rem}
+    .lesson-content h4{font-size:1rem;margin:22px 0 8px;color:var(--accent2)}
+    .info-box{background:rgba(124,106,247,.1);border:1px solid rgba(124,106,247,.3);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:.88rem;color:#c4c0f5}
+    .tip-box{background:rgba(86,207,178,.08);border:1px solid rgba(86,207,178,.3);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:.88rem;color:#a0ede0}
+    pre.code-example{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:18px 20px;overflow-x:auto;font-family:'Fira Code','Cascadia Code',monospace;font-size:.84rem;line-height:1.7;margin:14px 0}
+    .kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}.cmt{color:#546e7a}.op{color:#89ddff}
+    .nav-btns{display:flex;gap:12px;margin-top:32px;padding-bottom:32px;flex-wrap:wrap}
+    .btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .15s}
+    .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#6a58e0}
+    .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{background:var(--border)}
+    .btn-success{background:var(--accent2);color:#0d0f1a}.btn-success:hover{background:#40b89e}
+    .sandbox-wrap{display:flex;height:100%}
+    .sandbox-editor-side{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+    .sandbox-output-side{width:44%;display:flex;flex-direction:column}
+    .sb-label{padding:8px 16px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+    .sb-actions{display:flex;gap:8px}
+    .sb-btn{padding:4px 14px;border-radius:6px;border:none;cursor:pointer;font-size:.78rem;font-weight:600;transition:all .15s}
+    .sb-btn.run{background:var(--accent2);color:#0d0f1a}
+    .sb-btn.clear{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+    .sb-btn.reset{background:transparent;color:var(--muted);border:1px solid var(--border)}
+    .sb-btn:hover{opacity:.85}
+    textarea#sandbox-editor{flex:1;background:var(--code-bg);color:#cdd3de;border:none;padding:18px;font-family:'Fira Code',monospace;font-size:.87rem;line-height:1.7;resize:none;outline:none;tab-size:2}
+    #sandbox-output{flex:1;background:#07090f;padding:16px;font-family:'Fira Code',monospace;font-size:.83rem;line-height:1.7;overflow-y:auto;white-space:pre-wrap}
+    .out-line{margin-bottom:2px}
+    .out-line.log{color:#cdd3de}.out-line.error{color:var(--danger)}.out-line.warn{color:var(--accent3)}.out-line.info{color:var(--accent2)}.out-line.result{color:#a0cfff}
+    .quiz-wrap{padding:32px 36px;max-width:680px}
+    .quiz-wrap h3{font-size:1.1rem;margin-bottom:24px}
+    .question-block{margin-bottom:28px}
+    .question-text{font-size:.95rem;margin-bottom:12px;color:var(--text);line-height:1.5}
+    .question-num{font-size:.72rem;color:var(--muted);margin-bottom:4px}
+    .options{display:flex;flex-direction:column;gap:8px}
+    .option-btn{text-align:left;padding:10px 16px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:.88rem;transition:all .15s}
+    .option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(124,106,247,.1)}
+    .option-btn.correct{border-color:var(--accent2);background:rgba(86,207,178,.15);color:var(--accent2)}
+    .option-btn.incorrect{border-color:var(--danger);background:rgba(247,106,106,.12);color:var(--danger)}
+    .option-btn:disabled{cursor:default}
+    .feedback-msg{font-size:.82rem;margin-top:8px;min-height:18px}
+    .feedback-msg.ok{color:var(--accent2)}.feedback-msg.err{color:var(--danger)}
+    .quiz-score{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-top:8px}
+    .quiz-score h4{font-size:1rem;margin-bottom:6px}
+    .quiz-score .score-big{font-size:2rem;font-weight:800;color:var(--accent)}
+    .project-wrap{padding:32px 36px;max-width:780px}
+    .project-wrap h3{font-size:1.2rem;margin-bottom:8px}
+    .project-wrap p{color:#bcc0dc;line-height:1.75;font-size:.95rem;margin:10px 0}
+    .requirement-list{list-style:none;padding:0;margin:14px 0}
+    .requirement-list li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.9rem;color:#bcc0dc}
+    .req-icon{color:var(--accent3);flex-shrink:0}
+    .hint-section{margin-top:20px}
+    .hint-toggle{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.82rem;transition:all .15s}
+    .hint-toggle:hover{color:var(--text);border-color:var(--accent)}
+    .hint-content{display:none;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-top:10px;font-size:.86rem;color:#bcc0dc}
+    .hint-content.open{display:block}
+    .project-sandbox{margin-top:24px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .congrats-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+    .congrats-overlay.show{display:flex}
+    .congrats-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 48px;text-align:center;max-width:420px}
+    .congrats-card .trophy{font-size:3.5rem;margin-bottom:12px}
+    .congrats-card h2{font-size:1.5rem;margin-bottom:8px}
+    .congrats-card p{color:var(--muted);font-size:.9rem}
+    .confetti-bar{display:flex;justify-content:center;gap:6px;margin:16px 0}
+    .confetti-dot{width:10px;height:10px;border-radius:50%;animation:bounce .6s infinite alternate}
+    @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+  </style>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo"><span class="logo-icon">⚡</span><h1>JS <span>Academy</span></h1></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-label">0 of 8 lessons complete</div>
+  </div>
+  <div class="lesson-list" id="lesson-list"></div>
+</nav>
+<main id="main">
+  <div class="topbar">
+    <h2 id="topbar-title">Welcome to JS Academy</h2>
+    <div class="lesson-badges">
+      <span class="badge sandbox-b">💻 Sandbox</span>
+      <span class="badge quiz-b">🧠 Quizzes</span>
+      <span class="badge project-b">🚀 Projects</span>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="lesson">📖 Lesson</button>
+    <button class="tab-btn" data-tab="sandbox">💻 Sandbox</button>
+    <button class="tab-btn" data-tab="quiz">🧠 Quiz</button>
+    <button class="tab-btn" data-tab="project">🚀 Project</button>
+  </div>
+  <div class="content-wrap" id="content-wrap"></div>
+</main>
+<div class="congrats-overlay" id="congrats-overlay">
+  <div class="congrats-card">
+    <div class="trophy">🏆</div>
+    <h2>Lesson Complete!</h2>
+    <div class="confetti-bar">
+      <div class="confetti-dot" style="background:#7c6af7;animation-delay:.0s"></div>
+      <div class="confetti-dot" style="background:#56cfb2;animation-delay:.1s"></div>
+      <div class="confetti-dot" style="background:#f7c948;animation-delay:.2s"></div>
+      <div class="confetti-dot" style="background:#f76a6a;animation-delay:.3s"></div>
+      <div class="confetti-dot" style="background:#7c6af7;animation-delay:.4s"></div>
+    </div>
+    <p id="congrats-msg"></p><br>
+    <button class="btn btn-primary" id="congrats-next">Next Lesson →</button>
+    <button class="btn btn-secondary" style="margin-left:8px" onclick="closeCongratsModal()">Stay Here</button>
+  </div>
+</div>
+<script>
+const L=lessons=[
+{id:0,title:"What is JavaScript?",section:"Getting Started",
+lesson:`<h3>What is JavaScript?</h3>
+<p>JavaScript is the programming language of the web. Every interactive website you've ever used — social media feeds, games, forms — uses JavaScript to make things happen.</p>
+<div class="info-box">💡 <strong>Fun fact:</strong> JavaScript was created in just <em>10 days</em> in 1995. Despite its quirky origins, it now runs everywhere — browsers, servers, phones, even smart TVs.</div>
+<h4>What can JavaScript do?</h4>
+<ul>
+  <li>Change what you see on a page (text, images, animations)</li>
+  <li>Respond to user actions (clicks, typing, scrolling)</li>
+  <li>Fetch data from the internet (loading new posts)</li>
+  <li>Build full applications — front-end AND back-end</li>
+</ul>
+<h4>Your first JavaScript</h4>
+<pre class="code-example"><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Hello, World!"</span>);</pre>
+<p><code>console.log()</code> prints a message so you can see what your code is doing. You'll use it constantly. Try it in the Sandbox tab!</p>
+<div class="tip-box">✅ <strong>Try this:</strong> Click the <strong>Sandbox</strong> tab above and hit <strong>Run</strong> to see your first JavaScript execute live!</div>`,
+sandboxDefault:`// Welcome to your JavaScript sandbox!
+// This is where you write and run real JS code.
+
+console.log("Hello, World!");
+console.log("JavaScript is awesome!");
+
+// Try changing the messages above and clicking Run`,
+quiz:[
+  {q:"What is JavaScript primarily used for?",options:["Styling web pages","Making web pages interactive","Writing server databases","Drawing images"],answer:1,explain:"JavaScript adds interactivity and behavior to web pages."},
+  {q:"What does console.log() do?",options:["Crashes the browser","Prints a message you can see","Changes the page background","Saves a file"],answer:1,explain:"console.log() outputs a value to the browser console — your main debugging tool!"},
+  {q:"JavaScript was originally created in:",options:["2005","1995","2012","1989"],answer:1,explain:"JavaScript was created in 10 days in 1995 by Brendan Eich at Netscape."}
+],
+project:{title:"Hello, You!",desc:"Write JavaScript that introduces yourself! Use console.log() to print your name, your age, and one hobby.",
+requirements:["Print your name to the console","Print your age to the console","Print one of your hobbies","Use at least 3 console.log() statements"],
+hint:`console.log("My name is Alex");
+console.log("I am 25 years old");
+console.log("I love hiking");`,
+starter:`// Introduce yourself with JavaScript!
+// Use console.log() to print:
+// 1. Your name
+// 2. Your age
+// 3. One hobby
+
+`}},
+
+{id:1,title:"Variables & Data Types",section:"The Basics",
+lesson:`<h3>Variables & Data Types</h3>
+<p>Variables are like <strong>labeled boxes</strong> that store information. Give a box a name, put something inside it, and use it later.</p>
+<h4>Declaring Variables</h4>
+<pre class="code-example"><span class="kw">let</span> name <span class="op">=</span> <span class="str">"Alice"</span>;       <span class="cmt">// can change later</span>
+<span class="kw">const</span> age <span class="op">=</span> <span class="num">25</span>;           <span class="cmt">// cannot change (constant)</span>
+
+name <span class="op">=</span> <span class="str">"Bob"</span>;             <span class="cmt">// ✅ allowed</span>
+<span class="cmt">// age = 30;             ❌ error — const can't change</span></pre>
+<div class="info-box">💡 <strong>Rule of thumb:</strong> Use <code>const</code> by default. Only use <code>let</code> if you know the value will change.</div>
+<h4>Data Types</h4>
+<pre class="code-example"><span class="kw">let</span> greeting <span class="op">=</span> <span class="str">"Hello!"</span>;      <span class="cmt">// String — text</span>
+<span class="kw">let</span> score    <span class="op">=</span> <span class="num">42</span>;           <span class="cmt">// Number</span>
+<span class="kw">let</span> price    <span class="op">=</span> <span class="num">9.99</span>;         <span class="cmt">// Number (decimal)</span>
+<span class="kw">let</span> isLoggedIn <span class="op">=</span> <span class="kw">true</span>;       <span class="cmt">// Boolean</span>
+<span class="kw">let</span> unknown;                  <span class="cmt">// Undefined</span>
+<span class="kw">let</span> empty <span class="op">=</span> <span class="kw">null</span>;            <span class="cmt">// Null — intentionally empty</span></pre>
+<h4>Template Literals — strings on steroids</h4>
+<pre class="code-example"><span class="kw">const</span> name <span class="op">=</span> <span class="str">"Alice"</span>;
+<span class="kw">const</span> age  <span class="op">=</span> <span class="num">25</span>;
+<span class="cmt">// Old way:</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"My name is "</span> <span class="op">+</span> name <span class="op">+</span> <span class="str">" and I am "</span> <span class="op">+</span> age);
+<span class="cmt">// Modern way — backticks + ${ }:</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`My name is \${name} and I am \${age} years old\`</span>);</pre>
+<div class="tip-box">✅ Always prefer template literals (backticks) when combining strings and variables.</div>`,
+sandboxDefault:`const name = "Alice";
+let age = 25;
+let isStudent = true;
+
+console.log(\`Name: \${name}\`);
+console.log(\`Age: \${age}\`);
+console.log(\`Is student: \${isStudent}\`);
+
+// Check the type of a value
+console.log(typeof name);      // "string"
+console.log(typeof age);       // "number"
+console.log(typeof isStudent); // "boolean"`,
+quiz:[
+  {q:"Which keyword creates a variable that CANNOT be reassigned?",options:["let","var","const","static"],answer:2,explain:"const declares a constant — once set, it cannot be reassigned."},
+  {q:"What data type is the value true?",options:["String","Number","Boolean","Undefined"],answer:2,explain:"true and false are Boolean values — they represent yes/no."},
+  {q:"What is the output of: console.log(typeof 42)?",options:['"number"','"string"','"integer"','"42"'],answer:0,explain:"typeof returns a string describing the type. 42 is a number."},
+  {q:"Which is a valid template literal?",options:['`Hello ${name}`','"Hello ${name}"',"'Hello ${name}'","Hello + name"],answer:0,explain:"Template literals use backticks and ${ } to embed variables."}
+],
+project:{title:"Personal Info Card",desc:"Create variables for your personal info, then log a formatted card using template literals.",
+requirements:["Store your name in a const","Store your age in a let","Store a hobby as a string","Store whether you're a student (boolean)","Print a formatted card with template literals"],
+hint:`const name = "Sam";
+let age = 22;
+const hobby = "painting";
+const isStudent = true;
+
+console.log(\`=== INFO CARD ===\`);
+console.log(\`Name: \${name}\`);
+console.log(\`Age: \${age}\`);
+console.log(\`Hobby: \${hobby}\`);
+console.log(\`Student: \${isStudent}\`);`,
+starter:`// Personal Info Card
+// Create your variables here:
+
+
+// Now print your formatted card:
+`}},
+
+{id:2,title:"Operators & Math",section:"The Basics",
+lesson:`<h3>Operators & Math</h3>
+<p>Operators let you do calculations, compare values, and combine conditions.</p>
+<h4>Arithmetic Operators</h4>
+<pre class="code-example"><span class="kw">let</span> a <span class="op">=</span> <span class="num">10</span>, b <span class="op">=</span> <span class="num">3</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">+</span> b);   <span class="cmt">// 13  addition</span>
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">-</span> b);   <span class="cmt">// 7   subtraction</span>
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">*</span> b);   <span class="cmt">// 30  multiplication</span>
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">/</span> b);   <span class="cmt">// 3.33 division</span>
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">%</span> b);   <span class="cmt">// 1   remainder (modulo)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(a <span class="op">**</span> b);  <span class="cmt">// 1000 exponent (10³)</span></pre>
+<h4>Comparison Operators</h4>
+<pre class="code-example"><span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">===</span> <span class="num">5</span>);   <span class="cmt">// true  — strict equal</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">!==</span> <span class="num">3</span>);   <span class="cmt">// true  — not equal</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">&gt;</span> <span class="num">5</span>);    <span class="cmt">// true  — greater than</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">&gt;=</span> <span class="num">5</span>);    <span class="cmt">// true  — greater or equal</span></pre>
+<div class="info-box">💡 Always use <code>===</code> (triple equals) for comparisons — not <code>==</code>. Triple equals is strict and avoids weird bugs.</div>
+<h4>Logical Operators</h4>
+<pre class="code-example"><span class="kw">const</span> isAdult <span class="op">=</span> <span class="kw">true</span>;
+<span class="kw">const</span> hasID   <span class="op">=</span> <span class="kw">false</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(isAdult <span class="op">&amp;&amp;</span> hasID);  <span class="cmt">// false — AND: both must be true</span>
+<span class="fn">console</span>.<span class="fn">log</span>(isAdult <span class="op">||</span> hasID);  <span class="cmt">// true  — OR: one must be true</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="op">!</span>isAdult);           <span class="cmt">// false — NOT: flips the value</span></pre>
+<h4>Shorthand Assignment</h4>
+<pre class="code-example"><span class="kw">let</span> score <span class="op">=</span> <span class="num">10</span>;
+score <span class="op">+=</span> <span class="num">5</span>;   <span class="cmt">// score = score + 5  → 15</span>
+score<span class="op">++</span>;      <span class="cmt">// add 1              → 16</span>
+score<span class="op">--</span>;      <span class="cmt">// subtract 1         → 15</span></pre>`,
+sandboxDefault:`let a = 20, b = 7;
+
+console.log("Addition:", a + b);
+console.log("Subtraction:", a - b);
+console.log("Multiplication:", a * b);
+console.log("Division:", a / b);
+console.log("Remainder:", a % b);
+console.log("Power:", a ** 2);
+
+console.log("\\nComparisons:");
+console.log(a > b);   // is 20 > 7?
+console.log(a === b); // are they equal?`,
+quiz:[
+  {q:"What does the % operator do?",options:["Calculates percentage","Returns the remainder after division","Rounds a number","Divides and ignores decimals"],answer:1,explain:"% is the modulo operator. 10 % 3 = 1 because 10 ÷ 3 = 3 remainder 1."},
+  {q:"Which comparison operator should you prefer in JavaScript?",options:["==","===","=","~="],answer:1,explain:"=== (strict equality) checks both value AND type, avoiding type coercion bugs."},
+  {q:"What is the result of: true && false?",options:["true","false","undefined","error"],answer:1,explain:"&& (AND) only returns true when BOTH sides are true."}
+],
+project:{title:"Simple Calculator",desc:"Create two number variables and log the result of all 5 arithmetic operations plus two comparisons, formatted nicely.",
+requirements:["Define num1 and num2","Calculate and log: +, -, *, /, %","Log two comparisons","Format output with template literals"],
+hint:`const num1 = 15, num2 = 4;
+console.log(\`\${num1} + \${num2} = \${num1 + num2}\`);
+console.log(\`\${num1} - \${num2} = \${num1 - num2}\`);
+console.log(\`\${num1} * \${num2} = \${num1 * num2}\`);
+console.log(\`\${num1} / \${num2} = \${num1 / num2}\`);
+console.log(\`\${num1} % \${num2} = \${num1 % num2}\`);
+console.log(\`\${num1} > \${num2}: \${num1 > num2}\`);`,
+starter:`// Simple Calculator
+const num1 = 15;
+const num2 = 4;
+
+// Log all 5 operations:
+`}},
+
+{id:3,title:"Functions",section:"The Basics",
+lesson:`<h3>Functions</h3>
+<p>Functions are <strong>reusable blocks of code</strong>. Write it once, call it whenever you need it.</p>
+<h4>Declaring a Function</h4>
+<pre class="code-example"><span class="kw">function</span> <span class="fn">greet</span>(name) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`Hello, \${name}!\`</span>);
+}
+<span class="fn">greet</span>(<span class="str">"Alice"</span>);  <span class="cmt">// Hello, Alice!</span>
+<span class="fn">greet</span>(<span class="str">"Bob"</span>);    <span class="cmt">// Hello, Bob!</span></pre>
+<h4>Parameters & Return Values</h4>
+<pre class="code-example"><span class="kw">function</span> <span class="fn">add</span>(a, b) {
+  <span class="kw">return</span> a <span class="op">+</span> b;
+}
+<span class="kw">const</span> result <span class="op">=</span> <span class="fn">add</span>(<span class="num">3</span>, <span class="num">4</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(result);       <span class="cmt">// 7</span></pre>
+<h4>Arrow Functions — modern shorthand</h4>
+<pre class="code-example"><span class="cmt">// Traditional</span>
+<span class="kw">function</span> <span class="fn">square</span>(n) { <span class="kw">return</span> n <span class="op">*</span> n; }
+
+<span class="cmt">// Arrow — same thing, shorter</span>
+<span class="kw">const</span> square <span class="op">=</span> (n) <span class="op">=&gt;</span> n <span class="op">*</span> n;
+
+<span class="cmt">// Arrow with multiple lines</span>
+<span class="kw">const</span> greet <span class="op">=</span> (name) <span class="op">=&gt;</span> {
+  <span class="kw">const</span> msg <span class="op">=</span> <span class="str">\`Hey, \${name}!\`</span>;
+  <span class="kw">return</span> msg;
+};</pre>
+<div class="tip-box">✅ Arrow functions are the modern standard — you'll see them everywhere, especially with arrays and async code.</div>
+<h4>Default Parameters</h4>
+<pre class="code-example"><span class="kw">function</span> <span class="fn">greet</span>(name <span class="op">=</span> <span class="str">"Friend"</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`Hello, \${name}!\`</span>);
+}
+<span class="fn">greet</span>(<span class="str">"Alice"</span>);  <span class="cmt">// Hello, Alice!</span>
+<span class="fn">greet</span>();          <span class="cmt">// Hello, Friend!</span></pre>`,
+sandboxDefault:`function greet(name = "World") {
+  console.log(\`Hello, \${name}!\`);
+}
+
+const multiply = (a, b) => a * b;
+
+function celsiusToFahrenheit(c) {
+  return (c * 9/5) + 32;
+}
+
+greet("JS Academy");
+greet(); // uses default
+
+console.log(multiply(6, 7));
+console.log(\`0°C = \${celsiusToFahrenheit(0)}°F\`);
+console.log(\`100°C = \${celsiusToFahrenheit(100)}°F\`);`,
+quiz:[
+  {q:"What does the return keyword do?",options:["Ends the program","Sends a value back to the caller","Prints to the console","Declares a variable"],answer:1,explain:"return sends a value out of the function so it can be stored or used elsewhere."},
+  {q:"What is an arrow function?",options:["A function with no return","A shorter syntax for writing functions","A function that runs automatically","A built-in function"],answer:1,explain:"Arrow functions (=>) are a concise way to write functions introduced in ES6."},
+  {q:"What happens if you call greet() when it has greet(name = 'Friend')?",options:["An error","name is undefined","name becomes 'Friend'","The function doesn't run"],answer:2,explain:"Default parameters kick in when no argument is passed."}
+],
+project:{title:"Temperature Converter",desc:"Build functions to convert between Celsius, Fahrenheit, and Kelvin.",
+requirements:["Write celsiusToFahrenheit(c)","Write fahrenheitToCelsius(f)","Write celsiusToKelvin(c)","Test each with 2+ values","Format output with template literals"],
+hint:`const celsiusToFahrenheit = (c) => (c * 9/5) + 32;
+const fahrenheitToCelsius = (f) => (f - 32) * 5/9;
+const celsiusToKelvin = (c) => c + 273.15;
+
+console.log(\`0°C = \${celsiusToFahrenheit(0)}°F\`);
+console.log(\`100°C = \${celsiusToFahrenheit(100)}°F\`);`,
+starter:`// Temperature Converter
+
+// Write your functions:
+
+
+// Test them:
+`}},
+
+{id:4,title:"Conditionals",section:"Control Flow",
+lesson:`<h3>Conditionals (if / else)</h3>
+<p>Conditionals let your code <strong>make decisions</strong>. "If this is true, do X. Otherwise, do Y."</p>
+<h4>if / else if / else</h4>
+<pre class="code-example"><span class="kw">const</span> score <span class="op">=</span> <span class="num">75</span>;
+
+<span class="kw">if</span> (score <span class="op">&gt;=</span> <span class="num">90</span>)      { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>); }
+<span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="num">80</span>) { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>); }
+<span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="num">70</span>) { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>); }  <span class="cmt">// ← runs</span>
+<span class="kw">else</span>                  { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"F"</span>); }</pre>
+<h4>Ternary Operator — one-line if/else</h4>
+<pre class="code-example"><span class="kw">const</span> age    <span class="op">=</span> <span class="num">20</span>;
+<span class="kw">const</span> status <span class="op">=</span> age <span class="op">&gt;=</span> <span class="num">18</span> <span class="op">?</span> <span class="str">"Adult"</span> <span class="op">:</span> <span class="str">"Minor"</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(status);  <span class="cmt">// "Adult"</span></pre>
+<h4>Switch Statement</h4>
+<pre class="code-example"><span class="kw">const</span> day <span class="op">=</span> <span class="str">"Monday"</span>;
+<span class="kw">switch</span> (day) {
+  <span class="kw">case</span> <span class="str">"Monday"</span>: <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Start of the week!"</span>); <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">"Friday"</span>: <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Almost the weekend!"</span>); <span class="kw">break</span>;
+  <span class="kw">default</span>:       <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Just another day"</span>);
+}</pre>
+<div class="tip-box">✅ Use <strong>if/else</strong> for range checks. Use <strong>switch</strong> when checking one variable against many exact values.</div>`,
+sandboxDefault:`const temperature = 28;
+
+if (temperature > 35)      console.log("🔥 Very hot!");
+else if (temperature > 25) console.log("☀️ Warm and sunny.");
+else if (temperature > 15) console.log("🌤️ Nice and mild.");
+else                       console.log("🧥 Bundle up!");
+
+// Ternary
+const isWeekend = true;
+const plan = isWeekend ? "Relax 😎" : "Work 💼";
+console.log("Today's plan:", plan);
+
+// Try changing temperature and isWeekend!`,
+quiz:[
+  {q:"What does the 'else' block execute?",options:["Always","When the if is true","When all previous conditions are false","Never"],answer:2,explain:"The else block runs only when all previous conditions were false."},
+  {q:"What does this return: 10 > 5 ? 'yes' : 'no'?",options:["10","5","'yes'","'no'"],answer:2,explain:"10 > 5 is true, so the ternary returns 'yes'."},
+  {q:"Which is best for checking a variable against many specific values?",options:["if/else","switch","while","for"],answer:1,explain:"Switch is perfect when you need to check one variable against many exact values."}
+],
+project:{title:"Grade Calculator",desc:"Write a function that takes a numeric score (0-100) and returns the letter grade with a message.",
+requirements:["Accept a score parameter","Return A/B/C/D/F with message","Test with at least 5 different scores"],
+hint:`function getGrade(score) {
+  if (score >= 90) return "A - Excellent!";
+  else if (score >= 80) return "B - Great job!";
+  else if (score >= 70) return "C - Good effort";
+  else if (score >= 60) return "D - Needs work";
+  else return "F - Keep studying";
+}
+console.log(getGrade(95));
+console.log(getGrade(72));`,
+starter:`function getGrade(score) {
+  // Your if/else logic here
+
+}
+
+console.log(getGrade(95));
+console.log(getGrade(73));
+console.log(getGrade(45));
+`}},
+
+{id:5,title:"Loops",section:"Control Flow",
+lesson:`<h3>Loops</h3>
+<p>Loops let you <strong>repeat code</strong> without copy-pasting. 3 lines instead of 100.</p>
+<h4>for Loop</h4>
+<pre class="code-example"><span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">1</span>; i <span class="op">&lt;=</span> <span class="num">5</span>; i<span class="op">++</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`Count: \${i}\`</span>);
+}
+<span class="cmt">// Count: 1, Count: 2 ... Count: 5</span></pre>
+<h4>while Loop</h4>
+<pre class="code-example"><span class="kw">let</span> count <span class="op">=</span> <span class="num">0</span>;
+<span class="kw">while</span> (count <span class="op">&lt;</span> <span class="num">3</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Loop! count ="</span>, count);
+  count<span class="op">++</span>;
+}</pre>
+<h4>for...of Loop — great for arrays</h4>
+<pre class="code-example"><span class="kw">const</span> fruits <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>];
+<span class="kw">for</span> (<span class="kw">const</span> fruit <span class="kw">of</span> fruits) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`Fruit: \${fruit}\`</span>);
+}</pre>
+<div class="info-box">💡 Use <strong>for</strong> when you know the count. <strong>while</strong> when looping until a condition changes. <strong>for...of</strong> for arrays.</div>
+<h4>break & continue</h4>
+<pre class="code-example"><span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> <span class="num">10</span>; i<span class="op">++</span>) {
+  <span class="kw">if</span> (i <span class="op">===</span> <span class="num">3</span>) <span class="kw">continue</span>;  <span class="cmt">// skip 3</span>
+  <span class="kw">if</span> (i <span class="op">===</span> <span class="num">6</span>) <span class="kw">break</span>;     <span class="cmt">// stop at 6</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(i);           <span class="cmt">// 0 1 2 4 5</span>
+}</pre>`,
+sandboxDefault:`// Count 1 to 5
+for (let i = 1; i <= 5; i++) {
+  console.log(\`Step \${i}\`);
+}
+
+// Loop through array
+const colors = ["red", "green", "blue"];
+for (const color of colors) {
+  console.log(\`Color: \${color}\`);
+}
+
+// FizzBuzz (classic interview question!)
+for (let i = 1; i <= 15; i++) {
+  if (i % 3 === 0 && i % 5 === 0) console.log("FizzBuzz");
+  else if (i % 3 === 0) console.log("Fizz");
+  else if (i % 5 === 0) console.log("Buzz");
+  else console.log(i);
+}`,
+quiz:[
+  {q:"What does the break statement do inside a loop?",options:["Skips the current iteration","Exits the loop entirely","Pauses the loop","Restarts the loop"],answer:1,explain:"break immediately exits the loop — no more iterations run."},
+  {q:"Which loop is best for iterating over an array?",options:["while","for...of","do...while","switch"],answer:1,explain:"for...of is specifically designed for iterating over arrays."},
+  {q:"In for(let i=0; i<3; i++), how many times does it run?",options:["2","3","4","Infinite"],answer:1,explain:"i=0,1,2 — that's 3 iterations before i<3 becomes false."}
+],
+project:{title:"Multiplication Table",desc:"Use nested loops to print a multiplication table for 1 through 5.",
+requirements:["Use a for loop for rows (1-5)","Use a nested for loop for columns (1-5)","Format: '1 x 1 = 1'","Add a separator between tables"],
+hint:`for (let i = 1; i <= 5; i++) {
+  console.log(\`--- Table of \${i} ---\`);
+  for (let j = 1; j <= 5; j++) {
+    console.log(\`\${i} x \${j} = \${i * j}\`);
+  }
+}`,
+starter:`// Multiplication Table
+
+for (let i = 1; i <= 5; i++) {
+  // inner loop here
+
+}
+`}},
+
+{id:6,title:"Arrays",section:"Data Structures",
+lesson:`<h3>Arrays</h3>
+<p>Arrays are <strong>ordered lists</strong> of values. Instead of 10 separate variables for 10 items, put them all in one array.</p>
+<h4>Creating & Accessing</h4>
+<pre class="code-example"><span class="kw">const</span> fruits <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>];
+<span class="fn">console</span>.<span class="fn">log</span>(fruits[<span class="num">0</span>]);      <span class="cmt">// "apple"  (index starts at 0!)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(fruits[<span class="num">2</span>]);      <span class="cmt">// "cherry"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(fruits.length);   <span class="cmt">// 3</span></pre>
+<h4>Array Methods</h4>
+<pre class="code-example"><span class="kw">const</span> nums <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+nums.<span class="fn">push</span>(<span class="num">4</span>);       <span class="cmt">// add to end   → [1,2,3,4]</span>
+nums.<span class="fn">pop</span>();         <span class="cmt">// remove last  → [1,2,3]</span>
+nums.<span class="fn">unshift</span>(<span class="num">0</span>);   <span class="cmt">// add to front → [0,1,2,3]</span>
+nums.<span class="fn">shift</span>();       <span class="cmt">// remove first → [1,2,3]</span></pre>
+<h4>Powerful Array Methods</h4>
+<pre class="code-example"><span class="kw">const</span> numbers <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>];
+<span class="cmt">// map — transform every item</span>
+<span class="kw">const</span> doubled <span class="op">=</span> numbers.<span class="fn">map</span>(n <span class="op">=&gt;</span> n <span class="op">*</span> <span class="num">2</span>);    <span class="cmt">// [2,4,6,8,10]</span>
+<span class="cmt">// filter — keep items that pass the test</span>
+<span class="kw">const</span> evens   <span class="op">=</span> numbers.<span class="fn">filter</span>(n <span class="op">=&gt;</span> n <span class="op">%</span> <span class="num">2</span> <span class="op">===</span> <span class="num">0</span>); <span class="cmt">// [2,4]</span>
+<span class="cmt">// find — first item that matches</span>
+<span class="kw">const</span> big     <span class="op">=</span> numbers.<span class="fn">find</span>(n <span class="op">=&gt;</span> n <span class="op">&gt;</span> <span class="num">3</span>);   <span class="cmt">// 4</span></pre>
+<div class="tip-box">✅ <strong>map, filter, find</strong> are your best friends — used in almost every real JavaScript application.</div>`,
+sandboxDefault:`const scores = [88, 72, 95, 60, 78, 92];
+
+console.log("Scores:", scores);
+console.log("Count:", scores.length);
+console.log("First:", scores[0]);
+console.log("Last:", scores[scores.length - 1]);
+
+// Map: add 5 bonus points
+const boosted = scores.map(s => s + 5);
+console.log("\\nBoosted:", boosted);
+
+// Filter: only passing scores (>= 70)
+const passing = scores.filter(s => s >= 70);
+console.log("Passing:", passing);
+
+// Find first score above 90
+const high = scores.find(s => s > 90);
+console.log("First score above 90:", high);`,
+quiz:[
+  {q:"What index does the first item in an array have?",options:["1","0","-1","undefined"],answer:1,explain:"Arrays are zero-indexed. The first item is always at index 0."},
+  {q:"What does .push() do?",options:["Removes the last item","Adds an item to the end","Adds an item to the front","Sorts the array"],answer:1,explain:".push() adds one or more items to the END of an array."},
+  {q:"What does .filter() return?",options:["A single value","A new array with matching items","The index of matching items","true or false"],answer:1,explain:".filter() returns a NEW array containing only items where the callback returned true."}
+],
+project:{title:"Student Report",desc:"Given an array of scores, calculate stats and generate a formatted report.",
+requirements:["Start with at least 6 scores","Find the highest score","Calculate the average","Filter out failing scores (below 70)","Log a formatted report"],
+hint:`const scores = [85, 92, 67, 78, 95, 55, 88];
+const max = Math.max(...scores);
+const avg = scores.reduce((a,b) => a+b, 0) / scores.length;
+const passing = scores.filter(s => s >= 70);
+console.log(\`Highest: \${max}\`);
+console.log(\`Average: \${avg.toFixed(1)}\`);
+console.log(\`Passing: \${passing.length}/\${scores.length}\`);`,
+starter:`const scores = [85, 92, 67, 78, 95, 55, 88];
+
+// Find stats:
+
+
+// Log your report:
+`}},
+
+{id:7,title:"Objects",section:"Data Structures",
+lesson:`<h3>Objects</h3>
+<p>Objects store <strong>related data together</strong> using key-value pairs — like a real-world thing described by its properties.</p>
+<h4>Creating Objects</h4>
+<pre class="code-example"><span class="kw">const</span> person <span class="op">=</span> {
+  name: <span class="str">"Alice"</span>,
+  age:  <span class="num">28</span>,
+  job:  <span class="str">"Developer"</span>
+};
+<span class="fn">console</span>.<span class="fn">log</span>(person.name);       <span class="cmt">// "Alice" — dot notation</span>
+<span class="fn">console</span>.<span class="fn">log</span>(person[<span class="str">"age"</span>]);    <span class="cmt">// 28     — bracket notation</span></pre>
+<h4>Modifying Objects</h4>
+<pre class="code-example">person.age  <span class="op">=</span> <span class="num">29</span>;          <span class="cmt">// update</span>
+person.city <span class="op">=</span> <span class="str">"NYC"</span>;     <span class="cmt">// add new property</span>
+<span class="kw">delete</span> person.job;         <span class="cmt">// remove property</span></pre>
+<h4>Methods — functions inside objects</h4>
+<pre class="code-example"><span class="kw">const</span> dog <span class="op">=</span> {
+  name: <span class="str">"Rex"</span>,
+  bark() {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`\${this.name} says: Woof!\`</span>);
+  }
+};
+dog.<span class="fn">bark</span>();  <span class="cmt">// Rex says: Woof!</span></pre>
+<h4>Destructuring — extract values cleanly</h4>
+<pre class="code-example"><span class="kw">const</span> { name, age, job } <span class="op">=</span> person;
+<span class="fn">console</span>.<span class="fn">log</span>(name, age, job);  <span class="cmt">// Alice 29 undefined</span></pre>
+<div class="tip-box">✅ Destructuring is used constantly in modern JavaScript — pull multiple values out in one clean line!</div>`,
+sandboxDefault:`const movie = {
+  title: "Interstellar",
+  year: 2014,
+  director: "Christopher Nolan",
+  rating: 8.7,
+  genres: ["Sci-Fi", "Drama"],
+  describe() {
+    return \`"\${this.title}" (\${this.year}) — \${this.rating}/10\`;
+  }
+};
+
+console.log(movie.title);
+console.log(movie.genres);
+console.log(movie.describe());
+
+// Destructuring
+const { title, rating, director } = movie;
+console.log(\`\\n\${title} — rated \${rating}\`);
+console.log(\`Directed by \${director}\`);`,
+quiz:[
+  {q:"How do you access the 'age' property of an object called 'user'?",options:["user[age]","user->age","user.age or user['age']","get(user,age)"],answer:2,explain:"Both dot notation (user.age) and bracket notation (user['age']) work."},
+  {q:"What is a method in an object?",options:["A property with a number","A function stored as a property","An array inside an object","A nested object"],answer:1,explain:"A method is a function that's a property of an object."},
+  {q:"What does destructuring do?",options:["Deletes an object","Copies an object","Extracts properties into variables","Converts object to array"],answer:2,explain:"Destructuring extracts values from objects into individual variables in one statement."}
+],
+project:{title:"Contact Book",desc:"Create an array of contacts, then write functions to find and display them.",
+requirements:["Create 3+ contact objects (name, phone, email, city)","Write findContact(name) to find by name","Write displayContact(contact) to log info nicely","Test finding contacts that exist and don't exist"],
+hint:`const contacts = [
+  { name:"Alice", phone:"555-1234", email:"alice@ex.com", city:"NYC" },
+  { name:"Bob",   phone:"555-5678", email:"bob@ex.com",   city:"LA" }
+];
+const findContact = name => contacts.find(c => c.name === name);
+function displayContact(c) {
+  if (!c) { console.log("Not found!"); return; }
+  const { name, phone, email, city } = c;
+  console.log(\`\${name} | \${phone} | \${email} | \${city}\`);
+}
+displayContact(findContact("Alice"));
+displayContact(findContact("Zoe"));`,
+starter:`const contacts = [
+  // Add your contacts here
+];
+
+function findContact(name) {
+  // find and return contact
+}
+
+function displayContact(contact) {
+  // display nicely
+}
+
+// Test:
+displayContact(findContact("YourName"));
+`}}
+];
+
+let cur=0,tab='lesson';
+const done=new Set(),qstate={};
+
+function renderSidebar(){
+  const el=document.getElementById('lesson-list');
+  let html='',lastSec='';
+  L.forEach((l,i)=>{
+    if(l.section!==lastSec){html+=`<div class="lesson-section-label">${l.section}</div>`;lastSec=l.section;}
+    const isDone=done.has(l.id),isActive=i===cur;
+    html+=`<div class="lesson-item${isActive?' active':''}${isDone?' done':''}" onclick="go(${i})">
+      <div class="li-num">${isDone?'✓':i+1}</div><span>${l.title}</span></div>`;
+  });
+  el.innerHTML=html;
+  const pct=Math.round(done.size/L.length*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=`${done.size} of ${L.length} lessons complete`;
+}
+
+function go(i){cur=i;tab='lesson';renderSidebar();document.getElementById('topbar-title').textContent=`Lesson ${cur+1}: ${L[cur].title}`;setTab('lesson');}
+
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  render();
+}
+
+function render(){
+  const w=document.getElementById('content-wrap'),l=L[cur];
+  if(tab==='lesson') w.innerHTML=renderLesson(l);
+  else if(tab==='sandbox') w.innerHTML=renderSandbox(l);
+  else if(tab==='quiz') w.innerHTML=renderQuiz(l);
+  else w.innerHTML=renderProject(l);
+}
+
+function renderLesson(l){
+  return `<div class="lesson-content">${l.lesson}
+    <div class="nav-btns">
+      ${cur>0?`<button class="btn btn-secondary" onclick="go(${cur-1})">← Previous</button>`:''}
+      <button class="btn btn-primary" onclick="setTab('sandbox')">Try in Sandbox →</button>
+      <button class="btn btn-success" onclick="markDone()">${cur<L.length-1?'Mark Complete ✓':'Finish Course 🏁'}</button>
+    </div></div>`;
+}
+
+function markDone(){
+  done.add(L[cur].id);renderSidebar();
+  const next=cur+1;
+  document.getElementById('congrats-msg').textContent=next<L.length?`Up next: "${L[next].title}"`:`You've completed all ${L.length} lessons! 🎉`;
+  document.getElementById('congrats-next').textContent=next<L.length?'Next Lesson →':'🏁 All Done!';
+  document.getElementById('congrats-next').onclick=()=>{closeModal();if(next<L.length)go(next);};
+  document.getElementById('congrats-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('congrats-overlay').classList.remove('show');}
+window.closeCongratsModal=closeModal;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderSandbox(l){
+  return `<div class="sandbox-wrap">
+    <div class="sandbox-editor-side">
+      <div class="sb-label">EDITOR
+        <div class="sb-actions">
+          <button class="sb-btn reset" onclick="sbReset()">↺ Reset</button>
+          <button class="sb-btn clear" onclick="sbClear()">✕ Clear</button>
+          <button class="sb-btn run" onclick="sbRun()">▶ Run</button>
+        </div>
+      </div>
+      <textarea id="sandbox-editor" spellcheck="false">${esc(l.sandboxDefault)}</textarea>
+    </div>
+    <div class="sandbox-output-side">
+      <div class="sb-label">OUTPUT</div>
+      <div id="sandbox-output"><span style="color:#546e7a">// Output appears here...</span></div>
+    </div>
+  </div>`;
+}
+
+function sbReset(){document.getElementById('sandbox-editor').value=L[cur].sandboxDefault;}
+function sbClear(){document.getElementById('sandbox-output').innerHTML='<span style="color:#546e7a">// Cleared</span>';}
+function execCode(code,outputId){
+  const out=document.getElementById(outputId);out.innerHTML='';
+  const lines=[];
+  const origLog=console.log,origWarn=console.warn,origError=console.error;
+  const fmt=a=>a.map(x=>typeof x==='object'&&x!==null?JSON.stringify(x,null,2):String(x)).join(' ');
+  console.log=(...a)=>{lines.push({t:'log',v:fmt(a)});origLog(...a);};
+  console.warn=(...a)=>{lines.push({t:'warn',v:fmt(a)});origWarn(...a);};
+  console.error=(...a)=>{lines.push({t:'error',v:fmt(a)});origError(...a);};
+  try{new Function(code)();}catch(e){lines.push({t:'error',v:'❌ '+e.message});}
+  console.log=origLog;console.warn=origWarn;console.error=origError;
+  out.innerHTML=lines.length?lines.map(l=>`<div class="out-line ${l.t}">${esc(l.v)}</div>`).join(''):'<span style="color:#546e7a">// No output</span>';
+}
+function sbRun(){execCode(document.getElementById('sandbox-editor').value,'sandbox-output');}
+
+function renderQuiz(l){
+  if(!qstate[l.id])qstate[l.id]={ans:new Set(),correct:0};
+  const s=qstate[l.id],allDone=s.ans.size===l.quiz.length;
+  let html=`<div class="quiz-wrap"><h3>🧠 Quiz: ${l.title}</h3>`;
+  l.quiz.forEach((q,qi)=>{
+    const answered=s.ans.has(qi);
+    html+=`<div class="question-block">
+      <div class="question-num">Question ${qi+1} of ${l.quiz.length}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">`;
+    q.options.forEach((opt,oi)=>{
+      let cls='';
+      if(answered){cls=oi===q.answer?'correct':'incorrect';}
+      html+=`<button class="option-btn ${cls}"${answered?' disabled':''} onclick="answerQ(${l.id},${qi},${oi})">${opt}</button>`;
+    });
+    html+=`</div><div class="feedback-msg">`;
+    if(answered){
+      const ch=s['ch'+qi];
+      html+=ch===q.answer?`<span class="ok">✅ Correct! ${q.explain}</span>`:`<span class="err">❌ ${q.explain}</span>`;
+    }
+    html+=`</div></div>`;
+  });
+  if(allDone){
+    html+=`<div class="quiz-score">
+      <h4>Quiz Complete! 🎉</h4>
+      <div class="score-big">${s.correct}/${l.quiz.length}</div>
+      <p style="color:var(--muted);margin-top:6px">${s.correct===l.quiz.length?'Perfect! 🌟':s.correct>=l.quiz.length*.7?'Good job!':'Keep practicing!'}</p>
+      <button class="btn btn-secondary" style="margin-top:14px" onclick="resetQ(${l.id})">Retry</button>
+      <button class="btn btn-primary" style="margin-top:14px;margin-left:8px" onclick="setTab('project')">Try Project →</button>
+    </div>`;
+  }
+  return html+'</div>';
+}
+
+function answerQ(lid,qi,chosen){
+  const l=L.find(x=>x.id===lid),s=qstate[lid];
+  if(s.ans.has(qi))return;
+  s.ans.add(qi);s['ch'+qi]=chosen;
+  if(chosen===l.quiz[qi].answer)s.correct++;
+  render();
+}
+function resetQ(lid){qstate[lid]={ans:new Set(),correct:0};render();}
+
+function renderProject(l){
+  const p=l.project;
+  return `<div class="project-wrap">
+    <h3>🚀 Project: ${p.title}</h3>
+    <p>${p.desc}</p>
+    <h4 style="margin:18px 0 10px">Requirements</h4>
+    <ul class="requirement-list">${p.requirements.map(r=>`<li><span class="req-icon">★</span>${r}</li>`).join('')}</ul>
+    <div class="hint-section">
+      <button class="hint-toggle" onclick="toggleHint(this)">💡 Show Hint</button>
+      <div class="hint-content"><pre class="code-example" style="margin:0">${esc(p.hint)}</pre></div>
+    </div>
+    <div class="project-sandbox">
+      <div class="sb-label" style="border-radius:0">YOUR CODE
+        <div class="sb-actions">
+          <button class="sb-btn reset" onclick="prReset()">↺ Reset</button>
+          <button class="sb-btn clear" onclick="prClear()">✕ Clear</button>
+          <button class="sb-btn run" onclick="prRun()">▶ Run</button>
+        </div>
+      </div>
+      <div style="display:flex;height:300px">
+        <textarea id="project-editor" spellcheck="false" style="flex:1;background:var(--code-bg);color:#cdd3de;border:none;padding:16px;font-family:monospace;font-size:.85rem;line-height:1.7;resize:none;outline:none;tab-size:2">${esc(p.starter)}</textarea>
+        <div style="width:40%;border-left:1px solid var(--border);display:flex;flex-direction:column">
+          <div class="sb-label" style="border-radius:0">OUTPUT</div>
+          <div id="project-output" style="flex:1;background:#07090f;padding:14px;font-family:monospace;font-size:.83rem;line-height:1.7;overflow-y:auto;white-space:pre-wrap;color:#cdd3de"><span style="color:#546e7a">// Output here...</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding-bottom:40px">
+      <button class="btn btn-success" onclick="markDone()">✓ Mark Lesson Complete</button>
+    </div>
+  </div>`;
+}
+
+function toggleHint(btn){const c=btn.nextElementSibling;c.classList.toggle('open');btn.textContent=c.classList.contains('open')?'💡 Hide Hint':'💡 Show Hint';}
+function prReset(){document.getElementById('project-editor').value=L[cur].project.starter;}
+function prClear(){document.getElementById('project-output').innerHTML='<span style="color:#546e7a">// Cleared</span>';}
+function prRun(){execCode(document.getElementById('project-editor').value,'project-output');}
+
+// Init
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){
+    const t=document.activeElement;
+    if(t.tagName==='TEXTAREA'){e.preventDefault();const s=t.selectionStart;t.value=t.value.substring(0,s)+'  '+t.value.substring(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2;}
+  }
+});
+renderSidebar();
+document.getElementById('topbar-title').textContent=`Lesson 1: ${L[0].title}`;
+render();
+</script>
+</body>
+</html>
